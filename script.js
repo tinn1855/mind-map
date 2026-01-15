@@ -126,9 +126,11 @@ const createLineRow = () => {
 const buildNestedItems = (items, parentId, startIndex = 1) => {
   if (!items || items.length === 0) return null;
 
-  const buildItem = (itemText, itemIndex) => {
-    const itemId = `${parentId}${itemIndex}`;
-    const isLast = itemIndex === items.length - 1;
+  const buildItem = (arrayIndex) => {
+    const itemText = items[arrayIndex];
+    const displayIndex = arrayIndex + startIndex;
+    const itemId = `${parentId}${displayIndex}`;
+    const isLast = arrayIndex === items.length - 1;
 
     const container = createElement(
       "div",
@@ -145,9 +147,10 @@ const buildNestedItems = (items, parentId, startIndex = 1) => {
     container.appendChild(textLeaf);
 
     if (!isLast) {
-      const nextItemId = `${parentId}${itemIndex + 1}`;
+      const nextDisplayIndex = displayIndex + 1;
+      const nextItemId = `${parentId}${nextDisplayIndex}`;
       container.appendChild(createVLineCircle(nextItemId, false));
-      const nextContainer = buildItem(items[itemIndex + 1], itemIndex + 1);
+      const nextContainer = buildItem(arrayIndex + 1);
       if (nextContainer) {
         container.appendChild(nextContainer);
       }
@@ -156,7 +159,7 @@ const buildNestedItems = (items, parentId, startIndex = 1) => {
     return container;
   };
 
-  return buildItem(items[0], startIndex);
+  return buildItem(0);
 };
 
 const buildChildWithItems = (child, parentId, index, total) => {
@@ -231,7 +234,6 @@ const buildSection = (section) => {
   });
   sectionEl.appendChild(rootBox);
 
-  // Only add v-line below if section has children
   if (section.children && section.children.length > 0) {
     sectionEl.appendChild(createVLine(18));
     const circleRow = createCircleRow(section.id, false);
