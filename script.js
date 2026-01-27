@@ -337,6 +337,10 @@ const toggleSection = (sectionId, event) => {
   if (parentSection && ["what", "imp", "threat"].includes(sectionId)) {
     parentSection.classList.toggle("section--collapsed", isCollapsed);
   }
+
+  setTimeout(() => {
+    equalizeBoxHeights();
+  }, 100);
 };
 
 const setupEventListeners = () => {
@@ -384,7 +388,88 @@ const setupEventListeners = () => {
   });
 };
 
+const equalizeBoxHeights = () => {
+  const isMobile = window.innerWidth <= 768;
+  
+  const branchesRow = document.querySelector(".branches-row");
+  if (branchesRow) {
+    const rootBoxes = branchesRow.querySelectorAll(".root-box");
+    if (rootBoxes.length > 0) {
+      let maxHeight = 0;
+      let maxWidth = 0;
+      rootBoxes.forEach((box) => {
+        box.style.height = "";
+        box.style.width = "";
+        maxHeight = Math.max(maxHeight, box.offsetHeight);
+        if (isMobile) {
+          maxWidth = Math.max(maxWidth, box.offsetWidth);
+        }
+      });
+      rootBoxes.forEach((box) => {
+        box.style.height = `${maxHeight}px`;
+        if (isMobile && maxWidth > 0) {
+          box.style.width = `${maxWidth}px`;
+        }
+      });
+    }
+  }
+
+  const childrenContainers = document.querySelectorAll(".children");
+  childrenContainers.forEach((container) => {
+    const pills = container.querySelectorAll(".pill");
+    if (pills.length > 0) {
+      let maxPillHeight = 0;
+      let maxPillWidth = 0;
+      pills.forEach((pill) => {
+        pill.style.height = "";
+        pill.style.width = "";
+        maxPillHeight = Math.max(maxPillHeight, pill.offsetHeight);
+        if (isMobile) {
+          maxPillWidth = Math.max(maxPillWidth, pill.offsetWidth);
+        }
+      });
+      pills.forEach((pill) => {
+        pill.style.height = `${maxPillHeight}px`;
+        if (isMobile && maxPillWidth > 0) {
+          pill.style.width = `${maxPillWidth}px`;
+        }
+      });
+    }
+    
+    const textLeafsBold = container.querySelectorAll(".text-leaf--bold");
+    if (textLeafsBold.length > 0) {
+      let maxTextHeight = 0;
+      let maxTextWidth = 0;
+      textLeafsBold.forEach((text) => {
+        text.style.height = "";
+        text.style.width = "";
+        maxTextHeight = Math.max(maxTextHeight, text.offsetHeight);
+        if (isMobile) {
+          maxTextWidth = Math.max(maxTextWidth, text.offsetWidth);
+        }
+      });
+      textLeafsBold.forEach((text) => {
+        text.style.height = `${maxTextHeight}px`;
+        if (isMobile && maxTextWidth > 0) {
+          text.style.width = `${maxTextWidth}px`;
+        }
+      });
+    }
+  });
+};
+
 document.addEventListener("DOMContentLoaded", () => {
   renderMindmap();
   setupEventListeners();
+  setTimeout(() => {
+    equalizeBoxHeights();
+  }, 0);
+});
+
+let resizeTimeout;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimeout);
+  resizeTimeout = setTimeout(() => {
+    equalizeBoxHeights();
+  }, 100);
 });
